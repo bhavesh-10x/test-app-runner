@@ -1,0 +1,19 @@
+version: 1.0
+runtime: python311
+
+# For Python 3.11, App Runner uses the revised build; install deps in *pre-run*.
+# (Anything installed during "build" outside /app won't persist.)
+# Ref: AWS docs linked below.
+build:
+  commands:
+    build:
+      - pip3 install --upgrade pip
+
+run:
+  runtime-version: 3.11
+  pre-run:
+    - pip3 install -r requirements.txt
+  command: gunicorn -w 2 -b 0.0.0.0:$PORT app:app
+  network:
+    port: 8000      # container listens here
+    env: PORT       # expose it to the app as $PORT
